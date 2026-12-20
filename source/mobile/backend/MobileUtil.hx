@@ -103,7 +103,7 @@ class MobileUtil
 			case 'EXTERNAL_DATA':
 				daPath = "/sdcard/Android/data/com.exeunofficial.vssonicexe.unlocked/files";
 			default: //technically not needed but here for safety -ArkoseLabs
-				if (daPath == null || daPath == '') daPath = "/sdcard/Android/data/com.exeunofficial.vssonicexe/files";
+				if (daPath == null || daPath == '') daPath = "/sdcard/Android/data/com.exeunofficial.vssonicexe.unlocked/files";
 		}
 		daPath = Path.addTrailingSlash(daPath);
 		currentDirectory = daPath;
