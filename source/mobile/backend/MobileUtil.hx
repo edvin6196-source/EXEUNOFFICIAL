@@ -99,9 +99,9 @@ class MobileUtil
 				daPath = "/sdcard/Android/obb/com.exeunofficial.vssonicexe";
 			*/
 			case 'EXTERNAL_MEDIA':
-				daPath = "/sdcard/Android/media/com.exeunofficial.vssonicexe";
+				daPath = "/sdcard/Android/media/com.exeunofficial.vssonicexe.unlocked";
 			case 'EXTERNAL_DATA':
-				daPath = "/sdcard/Android/data/com.exeunofficial.vssonicexe/files";
+				daPath = "/sdcard/Android/data/com.exeunofficial.vssonicexe.unlocked/files";
 			default: //technically not needed but here for safety -ArkoseLabs
 				if (daPath == null || daPath == '') daPath = "/sdcard/Android/data/com.exeunofficial.vssonicexe/files";
 		}
