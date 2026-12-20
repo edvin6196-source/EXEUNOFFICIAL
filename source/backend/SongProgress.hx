@@ -38,7 +38,7 @@ class SongProgress
 		final keepList = WeekData.weeksList;
 		final keepLoaded = WeekData.weeksLoaded;
 		WeekData.weeksLoaded = new Map<String, WeekData>();
-		try { WeekData.reloadWeekFiles(includeHidden); }
+		try { WeekData.reloadWeekFiles(false, includeHidden); }
 		catch (e:Dynamic) {}
 		final allLoaded = WeekData.weeksLoaded;
 		WeekData.weeksList = keepList;
