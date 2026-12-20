@@ -121,7 +121,7 @@ class EXEFreeplay extends MusicBeatState
 
 		PlayState.isStoryMode = false;
 		Mods.loadTopMod();
-		WeekData.reloadWeekFiles(backend.SongProgress.allContentUnlocked());
+		WeekData.reloadWeekFiles(false, backend.SongProgress.allContentUnlocked());
 
 		backend.BurningBot.resetFreeplayState();
 
