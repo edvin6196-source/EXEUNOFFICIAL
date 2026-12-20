@@ -76,34 +76,39 @@ class MobileUtil
 
 		var curStorageType:String = File.getContent(getStorageTypePath());
 
+		// Android 11+ blocks broad shared-storage access until the user grants the
+		// special all-files permission in Settings. Never assume that opening the
+		// Settings screen means the permission was granted.
+		final hasAllFilesAccess:Bool = AndroidEnvironment.isExternalStorageManager();
 		if (curStorageType == 'EXTERNAL' && AndroidVersion.SDK_INT < AndroidVersionCode.R)
 			curStorageType = 'EXTERNAL_DATA';
 
-		/* Put this there because I don't want to override original paths, also brokes the normal storage system */
-		for (line in getCustomStorageDirectories(true))
+		// Custom paths are only honored when they are app-specific or broad access
+		// is actually granted. This prevents accidental writes to shared folders.
+		if (curStorageType != 'EXTERNAL' || hasAllFilesAccess)
 		{
-			if (line.startsWith(curStorageType) && (line != '' || line != null)) {
-				var dat = line.split("|");
-				daPath = dat[1];
+			for (line in getCustomStorageDirectories(true))
+			{
+				if (line != null && line != '' && line.startsWith(curStorageType))
+				{
+					var dat = line.split("|");
+					if (dat.length > 1) daPath = dat[1];
+				}
 			}
 		}
 
-		/* Hardcoded Storage Types, these types cannot be changed by Custom Type
-		 * paths using "/sdcard/" location because otherwise engine crashes. -ArkoseLabs
-		 **/
 		switch(curStorageType) {
 			case 'EXTERNAL':
-				daPath = "/sdcard/.Vs Sonic";
-			/* obb doesnt work and I dont wanna fix it -ArkoseLabs
-			case 'EXTERNAL_OBB':
-				daPath = "/sdcard/Android/obb/com.exeunofficial.vssonicexe";
-			*/
+				if (AndroidVersion.SDK_INT >= AndroidVersionCode.R && !hasAllFilesAccess)
+					daPath = AndroidContext.getExternalFilesDir();
+				else
+					daPath = "/sdcard/.Vs Sonic";
 			case 'EXTERNAL_MEDIA':
 				daPath = "/sdcard/Android/media/com.exeunofficial.vssonicexe.unlocked";
 			case 'EXTERNAL_DATA':
-				daPath = "/sdcard/Android/data/com.exeunofficial.vssonicexe.unlocked/files";
-			default: //technically not needed but here for safety -ArkoseLabs
-				if (daPath == null || daPath == '') daPath = "/sdcard/Android/data/com.exeunofficial.vssonicexe.unlocked/files";
+				daPath = AndroidContext.getExternalFilesDir();
+			default:
+				if (daPath == null || daPath == '') daPath = AndroidContext.getExternalFilesDir();
 		}
 		daPath = Path.addTrailingSlash(daPath);
 		currentDirectory = daPath;
