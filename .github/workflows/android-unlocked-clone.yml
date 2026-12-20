@@ -79,7 +79,15 @@ jobs:
 
           echo "Output of 'haxelib path lime':"
           printf '%s\\n' "$LIME_PATH_OUTPUT"
-          LIME_SRC="$(printf '%s\\n' "$LIME_PATH_OUTPUT" | awk '/^\\// && /\\/src\\/?$/ { print; exit }')"
+          LIME_SRC=""
+          while IFS= read -r line; do
+            case "$line" in
+              /*/src|/*/src/)
+                LIME_SRC="$line"
+                break
+                ;;
+            esac
+          done <<< "$LIME_PATH_OUTPUT"
           LIME_SRC="${LIME_SRC%/}"
 
           if [ -z "$LIME_SRC" ]; then
