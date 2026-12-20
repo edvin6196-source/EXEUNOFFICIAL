@@ -81,12 +81,15 @@ class EXETitle extends MusicBeatState
 
 		var save:FlxSave = new FlxSave();
 		backend.CoolUtil.bindSave(save, 'savedSongs', CoolUtil.getSavePath());
+		#if android
+		// The unlocked build behavior is intentionally limited to the Android clone.
 		backend.SongProgress.unlockAllContent();
 		FlxG.save.data.burningRevealed = true;
 		FlxG.save.data.shockerCreditsSeen = true;
 		FlxG.save.data.fatalGranted = true;
 		FlxG.save.data.fatalDenied = false;
 		FlxG.save.flush();
+		#end
 		try { unlocked = cast (save.data.songs ?? []); } catch(e:Dynamic) { trace("Error loading unlocked songs: " + e); }
 		parallaxUnlocked = backend.SongProgress.allContentUnlocked() || backend.SongProgress.soundTestComplete();
 
