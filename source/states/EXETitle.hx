@@ -79,6 +79,17 @@ class EXETitle extends MusicBeatState
 		if (FlxG.save.data?.weekCompleted != null)
 			StoryModeState.weekCompleted = FlxG.save.data.weekCompleted;
 
+		var save:FlxSave = new FlxSave();
+		backend.CoolUtil.bindSave(save, 'savedSongs', CoolUtil.getSavePath());
+		backend.SongProgress.unlockAllContent();
+		FlxG.save.data.burningRevealed = true;
+		FlxG.save.data.shockerCreditsSeen = true;
+		FlxG.save.data.fatalGranted = true;
+		FlxG.save.data.fatalDenied = false;
+		FlxG.save.flush();
+		try { unlocked = cast (save.data.songs ?? []); } catch(e:Dynamic) { trace("Error loading unlocked songs: " + e); }
+		parallaxUnlocked = backend.SongProgress.allContentUnlocked() || backend.SongProgress.soundTestComplete();
+
 		final fatalScene = initialized ? null : states.access.FatalAccess.bootScene();
 		if (fatalScene != null)
 		{
@@ -122,17 +133,6 @@ class EXETitle extends MusicBeatState
 			buildTitle();
 			showTitle();
 		}
-
-		var save:FlxSave = new FlxSave();
-		backend.CoolUtil.bindSave(save, 'savedSongs', CoolUtil.getSavePath());
-		backend.SongProgress.unlockAllContent();
-		FlxG.save.data.burningRevealed = true;
-		FlxG.save.data.shockerCreditsSeen = true;
-		FlxG.save.data.fatalGranted = true;
-		FlxG.save.data.fatalDenied = false;
-		FlxG.save.flush();
-		try { unlocked = cast (save.data.songs ?? []); } catch(e:Dynamic) { trace("Error loading unlocked songs: " + e); }
-		parallaxUnlocked = backend.SongProgress.allContentUnlocked() || backend.SongProgress.soundTestComplete();
 
 		super.create();
 
