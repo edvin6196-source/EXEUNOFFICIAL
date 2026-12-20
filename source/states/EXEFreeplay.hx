@@ -121,7 +121,7 @@ class EXEFreeplay extends MusicBeatState
 
 		PlayState.isStoryMode = false;
 		Mods.loadTopMod();
-		WeekData.reloadWeekFiles(false);
+		WeekData.reloadWeekFiles(backend.SongProgress.allContentUnlocked());
 
 		backend.BurningBot.resetFreeplayState();
 
@@ -309,7 +309,7 @@ class EXEFreeplay extends MusicBeatState
 
 				final burningOpen:Bool = backend.BurningBot.active || FlxG.save.data.burningRevealed == true || FlxG.save.data.burningWon == true;
 				if (burningOpen && songPath == 'burning') backend.SongProgress.markOpened(songPath);
-				if (unlocked.indexOf(songPath) == -1 && !opened.contains(songPath) && !(burningOpen && songPath == 'burning') #if !final && !inDevMode #end) continue;
+				if (!backend.SongProgress.allContentUnlocked() && unlocked.indexOf(songPath) == -1 && !opened.contains(songPath) && !(burningOpen && songPath == 'burning') #if !final && !inDevMode #end) continue;
 
 				final info:ExeSongInfo = {
 					songName: sName,
@@ -1480,6 +1480,7 @@ class EXEFreeplay extends MusicBeatState
 
 	function weekIsLocked(name:String):Bool
 	{
+		if (backend.SongProgress.allContentUnlocked()) return false;
 		final w:WeekData = WeekData.weeksLoaded.get(name);
 		return !w.startUnlocked && w.weekBefore.length > 0
 			&& (!StoryModeState.weekCompleted.exists(w.weekBefore) || !StoryModeState.weekCompleted.get(w.weekBefore));
