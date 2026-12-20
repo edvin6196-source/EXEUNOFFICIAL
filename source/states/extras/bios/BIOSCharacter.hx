@@ -89,7 +89,9 @@ class BIOSCharacter
 	static function atlasDir():String
 	{
 		#if mobile
-		return MobileUtil.getAssetDirectory() + 'assets/exe/extras/bios/';
+		final dir:String = haxe.io.Path.addTrailingSlash(lime.system.System.applicationStorageDirectory) + 'bios/';
+		if (!FileSystem.exists(dir)) FileSystem.createDirectory(dir);
+		return dir;
 		#elseif desktop
 		final dir:String = haxe.io.Path.addTrailingSlash(lime.system.System.applicationStorageDirectory) + 'bios/';
 		if (!FileSystem.exists(dir)) FileSystem.createDirectory(dir);
