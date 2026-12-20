@@ -140,7 +140,18 @@ jobs:
           echo "Lime directory: $LIME_DIR"
           git -C "$LIME_DIR" submodule sync --recursive
           git -C "$LIME_DIR" submodule update --init --recursive
-          haxelib run lime rebuild linux -64 -release -clean
+          echo "Rebuilding Lime Linux host CFFI library (30-minute limit)"
+          LIME_REBUILD_LOG="$RUNNER_TEMP/lime-rebuild.log"
+          if timeout --signal=TERM --kill-after=60s 30m haxelib run lime rebuild linux -64 -release -clean >"$LIME_REBUILD_LOG" 2>&1; then
+            echo "Lime rebuild completed. Final log lines:"
+            tail -n 60 "$LIME_REBUILD_LOG"
+          else
+            rebuild_status=$?
+            echo "::error::Lime host rebuild failed or exceeded 30 minutes (exit $rebuild_status)."
+            echo "Final log lines:"
+            tail -n 160 "$LIME_REBUILD_LOG"
+            exit "$rebuild_status"
+          fi
           test -s "$LIME_DIR/ndll/Linux64/lime.ndll"
           file "$LIME_DIR/ndll/Linux64/lime.ndll"
           strings "$LIME_DIR/ndll/Linux64/lime.ndll" | grep -F 'lime_haxe_resource_init'
