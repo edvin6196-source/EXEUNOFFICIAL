@@ -66,10 +66,34 @@ jobs:
 
       - name: Rebuild Lime Linux host CFFI library
         run: |
-          LIME_SRC="$(haxelib path lime | sed -n 's/^-cp //p' | head -n 1)"
-          test -n "$LIME_SRC"
+          echo "Haxelib version:"
+          haxelib version
+          echo "Installed Haxe libraries:"
+          haxelib list
+
+          if ! LIME_PATH_OUTPUT="$(haxelib path lime 2>&1)"; then
+            echo "::error::'haxelib path lime' failed:"
+            printf '%s\\n' "$LIME_PATH_OUTPUT"
+            exit 1
+          fi
+
+          echo "Output of 'haxelib path lime':"
+          printf '%s\\n' "$LIME_PATH_OUTPUT"
+          LIME_SRC="$(printf '%s\\n' "$LIME_PATH_OUTPUT" | awk '$1 == "-cp" && NF >= 2 { print $2; exit }')"
+
+          if [ -z "$LIME_SRC" ]; then
+            echo "::error::Could not find a '-cp' source path in 'haxelib path lime' output."
+            exit 1
+          fi
+
+          if [ ! -d "$LIME_SRC" ]; then
+            echo "::error::Lime source directory does not exist: $LIME_SRC"
+            exit 1
+          fi
+
           LIME_DIR="${LIME_SRC%/src}"
           echo "Lime source: $LIME_SRC"
+          echo "Lime directory: $LIME_DIR"
           git -C "$LIME_DIR" submodule sync --recursive
           git -C "$LIME_DIR" submodule update --init --recursive
           haxelib run lime rebuild linux -64 -release -clean
