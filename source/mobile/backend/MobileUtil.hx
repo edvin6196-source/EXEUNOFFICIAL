@@ -115,24 +115,38 @@ class MobileUtil
 		daPath = Path.addTrailingSlash(daPath);
 		currentDirectory = daPath;
 
-		try
-		{
-			if (!FileSystem.exists(MobileUtil.getAssetDirectory()))
-				FileSystem.createDirectory(MobileUtil.getAssetDirectory());
-		}
-		catch (e:Dynamic)
-		{
-			trace("Directory not found: " + MobileUtil.getAssetDirectory() + " (" + e + ")");
-		}
+		// The legacy shared .Vs Sonic directory belongs to the original game.
+		// Treat it as read-only: never create folders or initialize it from the clone.
+		final isLegacySharedStorage:Bool = curStorageType == 'EXTERNAL'
+			&& AndroidVersion.SDK_INT >= AndroidVersionCode.R && hasAllFilesAccess;
 
-		try
+		if (!isLegacySharedStorage)
 		{
-			if (!FileSystem.exists(MobileUtil.getDirectory() + "contents/"))
-				FileSystem.createDirectory(MobileUtil.getDirectory() + "contents/");
+			try
+			{
+				if (!FileSystem.exists(MobileUtil.getAssetDirectory()))
+					FileSystem.createDirectory(MobileUtil.getAssetDirectory());
+			}
+			catch (e:Dynamic)
+			{
+				trace("Directory not found: " + MobileUtil.getAssetDirectory() + " (" + e + ")");
+			}
+
+			try
+			{
+				if (!FileSystem.exists(MobileUtil.getDirectory() + "contents/"))
+					FileSystem.createDirectory(MobileUtil.getDirectory() + "contents/");
+			}
+			catch (e:Dynamic)
+			{
+				trace("Directory not found: " + MobileUtil.getDirectory() + "contents/ (" + e + ")");
+			}
 		}
-		catch (e:Dynamic)
+		else
 		{
-			trace("Directory not found: " + MobileUtil.getDirectory() + "contents/ (" + e + ")");
+			if (!FileSystem.isDirectory(MobileUtil.getAssetDirectory() + "assets")
+				|| !FileSystem.isDirectory(MobileUtil.getDirectory() + "contents"))
+				trace("Shared .Vs Sonic folder is incomplete; leaving it untouched.");
 		}
 
 		return daPath;
