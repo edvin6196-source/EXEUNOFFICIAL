@@ -33,12 +33,12 @@ class SongProgress
 		save.flush();
 	}
 
-	static function allWeeks():Map<String, WeekData>
+	static function allWeeks(includeHidden:Bool = false):Map<String, WeekData>
 	{
 		final keepList = WeekData.weeksList;
 		final keepLoaded = WeekData.weeksLoaded;
 		WeekData.weeksLoaded = new Map<String, WeekData>();
-		try { WeekData.reloadWeekFiles(false); }
+		try { WeekData.reloadWeekFiles(includeHidden); }
 		catch (e:Dynamic) {}
 		final allLoaded = WeekData.weeksLoaded;
 		WeekData.weeksList = keepList;
@@ -55,6 +55,39 @@ class SongProgress
 			if (name != 'stardust-speedway' && !beaten.contains(name)) return false;
 		}
 		return true;
+	}
+
+	public static function allContentUnlocked():Bool
+	{
+		final save:FlxSave = new FlxSave();
+		backend.CoolUtil.bindSave(save, 'savedSongs', CoolUtil.getSavePath());
+		return save.data.allContentUnlocked == true;
+	}
+
+	public static function unlockAllContent():Void
+	{
+		final save:FlxSave = new FlxSave();
+		backend.CoolUtil.bindSave(save, 'savedSongs', CoolUtil.getSavePath());
+		if (save.data.allContentUnlocked == true) return;
+
+		final weeks = allWeeks(true);
+		final opened:Array<String> = save.data.openedSongs ?? [];
+		for (week in weeks)
+		{
+			if (week == null || week.songs == null) continue;
+			for (song in week.songs)
+			{
+				final name:String = Paths.formatToSongPath(song[0]);
+				if (!opened.contains(name)) opened.push(name);
+			}
+		}
+
+		for (name in ['fatality', 'burning', 'mania'])
+			if (!opened.contains(name)) opened.push(name);
+
+		save.data.openedSongs = opened;
+		save.data.allContentUnlocked = true;
+		save.flush();
 	}
 
 	public static function soundTestComplete():Bool
