@@ -64,6 +64,19 @@ jobs:
           haxelib --global run hmm setup
           haxelib run hmm install
 
+      - name: Rebuild Lime Linux host CFFI library
+        run: |
+          LIME_SRC="$(haxelib path lime | sed -n 's/^-cp //p' | head -n 1)"
+          test -n "$LIME_SRC"
+          LIME_DIR="${LIME_SRC%/src}"
+          echo "Lime source: $LIME_SRC"
+          git -C "$LIME_DIR" submodule sync --recursive
+          git -C "$LIME_DIR" submodule update --init --recursive
+          haxelib run lime rebuild linux -64 -release -clean
+          test -s "$LIME_DIR/ndll/Linux64/lime.ndll"
+          file "$LIME_DIR/ndll/Linux64/lime.ndll"
+          strings "$LIME_DIR/ndll/Linux64/lime.ndll" | grep -F 'lime_haxe_resource_init'
+
       - name: Build Android debug APK
         run: haxelib run lime build Project.hxp android
 
