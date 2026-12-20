@@ -125,8 +125,14 @@ class EXETitle extends MusicBeatState
 
 		var save:FlxSave = new FlxSave();
 		backend.CoolUtil.bindSave(save, 'savedSongs', CoolUtil.getSavePath());
+		backend.SongProgress.unlockAllContent();
+		FlxG.save.data.burningRevealed = true;
+		FlxG.save.data.shockerCreditsSeen = true;
+		FlxG.save.data.fatalGranted = true;
+		FlxG.save.data.fatalDenied = false;
+		FlxG.save.flush();
 		try { unlocked = cast (save.data.songs ?? []); } catch(e:Dynamic) { trace("Error loading unlocked songs: " + e); }
-		parallaxUnlocked = backend.SongProgress.soundTestComplete();
+		parallaxUnlocked = backend.SongProgress.allContentUnlocked() || backend.SongProgress.soundTestComplete();
 
 		super.create();
 
@@ -539,7 +545,7 @@ class EXETitle extends MusicBeatState
 			eyes.angle = Math.sin(logoSine + (Math.PI / 2.5) + 0.15) * 2;
 		}
 
-		if (!canStart || unlocked.length < 5) return;
+		if (!canStart || (unlocked.length < 5 && !backend.SongProgress.allContentUnlocked())) return;
 
 		final anyDir:Bool = controls.UI_UP_P || controls.UI_DOWN_P || controls.UI_LEFT_P || controls.UI_RIGHT_P #if mobile || swipeUP || swipeDOWN || swipeLEFT || swipeRIGHT #end;
 		
