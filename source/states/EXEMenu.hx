@@ -187,13 +187,14 @@ class EXEMenu extends MusicBeatState
 		var save:FlxSave = new FlxSave();
 		backend.CoolUtil.bindSave(save, 'savedSongs', CoolUtil.getSavePath());
 		unlocked = cast (save.data.songs ?? []);
+		if (backend.SongProgress.allContentUnlocked()) EXEFreeplay.maniaUnlock = true;
 		#if !final
 		if (inDevMode) unlocked = ['f', 'u', 'c', 'k', 'y', 'o', 'u'];
 		#end
 
 		var colorSwap = new ColorSwap();
 		colorSwap.saturation = -1;
-		if (unlocked.length < 5)
+		if (unlocked.length < 5 && !backend.SongProgress.allContentUnlocked())
 		{
 			menuOptions[0].shader = colorSwap.shader;
 			menuTexts[0].color = 0xFFACACAC;
@@ -203,7 +204,7 @@ class EXEMenu extends MusicBeatState
 			menuOptions[3].shader = colorSwap.shader;
 			menuTexts[3].color = 0xFFACACAC;
 		}
-		if (unlocked.length < 6) { menuOptions[1].shader = colorSwap.shader; menuTexts[1].color = 0xFFACACAC; }
+		if (unlocked.length < 6 && !backend.SongProgress.allContentUnlocked()) { menuOptions[1].shader = colorSwap.shader; menuTexts[1].color = 0xFFACACAC; }
 
 		if (EXEFreeplay.maniaUnlock)
 		{
@@ -378,7 +379,7 @@ class EXEMenu extends MusicBeatState
 		if (_fatalStarted) return;
 
 		#if mobile
-		if (unlocked.length >= 5 && canInteract)
+		if ((unlocked.length >= 5 || backend.SongProgress.allContentUnlocked()) && canInteract)
 		{
 			var held = 0;
 			var fresh = false;
@@ -490,7 +491,7 @@ class EXEMenu extends MusicBeatState
 				startBlink();
 		}
 
-		if (unlocked.length < 5) return;
+		if (unlocked.length < 5 && !backend.SongProgress.allContentUnlocked()) return;
 		for (i in 0...secretCodes.length)
 		{
 			final code = secretCodes[i];
@@ -516,7 +517,7 @@ class EXEMenu extends MusicBeatState
 	function extrasLocked():Bool
 	{
 		if (backend.MasterAccess.accessed) return false;
-		_extrasLocked ??= FlxG.save.data.shockerCreditsSeen != true && !backend.SongProgress.beatenSongs().contains('shocker') && !backend.SongProgress.gameComplete();
+		_extrasLocked ??= !backend.SongProgress.allContentUnlocked() && FlxG.save.data.shockerCreditsSeen != true && !backend.SongProgress.beatenSongs().contains('shocker') && !backend.SongProgress.gameComplete();
 		return (_extrasLocked #if !final && !inDevMode #end);
 	}
 
@@ -534,7 +535,7 @@ class EXEMenu extends MusicBeatState
 
 	function startBlink():Void
 	{
-		if ((unlocked.length < 5 && selectedOptionIndex == 0) || (selectedOptionIndex == 3 && extrasLocked()))
+		if ((unlocked.length < 5 && !backend.SongProgress.allContentUnlocked() && selectedOptionIndex == 0) || (selectedOptionIndex == 3 && extrasLocked()))
 		{
 			if (soundHold > 0.5)
 			{
@@ -557,7 +558,7 @@ class EXEMenu extends MusicBeatState
 			return;
 		}
 
-		if (unlocked.length < 6 && selectedOptionIndex == 1 && !backend.BurningBot.active)
+		if (unlocked.length < 6 && !backend.SongProgress.allContentUnlocked() && selectedOptionIndex == 1 && !backend.BurningBot.active)
 		{
 			if (soundHold > 0.5)
 			{
