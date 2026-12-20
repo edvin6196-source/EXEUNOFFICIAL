@@ -62,6 +62,24 @@ jobs:
           haxelib setup "$HOME/haxelib"
           haxelib --global install hmm
           haxelib --global run hmm setup
+
+          echo "Preinstalling hxcpp 4.3.2 with bounded retries"
+          hxcpp_installed=0
+          for attempt in 1 2 3; do
+            if timeout --signal=TERM --kill-after=30s 5m haxelib install hxcpp 4.3.2; then
+              hxcpp_installed=1
+              break
+            fi
+            echo "::warning::hxcpp download attempt $attempt failed or timed out."
+            if [ "$attempt" -lt 3 ]; then
+              sleep 10
+            fi
+          done
+          if [ "$hxcpp_installed" -ne 1 ]; then
+            echo "::error::Could not install hxcpp 4.3.2 after 3 attempts."
+            exit 1
+          fi
+
           haxelib run hmm install
 
       - name: Rebuild Lime Linux host CFFI library
