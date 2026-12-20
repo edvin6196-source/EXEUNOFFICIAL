@@ -100,7 +100,9 @@ class MobileUtil
 		switch(curStorageType) {
 			case 'EXTERNAL':
 				if (AndroidVersion.SDK_INT >= AndroidVersionCode.R && !hasAllFilesAccess)
-					daPath = AndroidContext.getExternalFilesDir();
+					// App-specific Android/media storage is accessible without all-files
+					// permission and can be populated through a file manager.
+					daPath = "/sdcard/Android/media/com.exeunofficial.vssonicexe.unlocked";
 				else
 					daPath = "/sdcard/.Vs Sonic";
 			case 'EXTERNAL_MEDIA':
