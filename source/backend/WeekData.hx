@@ -134,7 +134,7 @@ class WeekData {
                     if (daWeek.length == 0) continue;
 
                     var path:String = directory + daWeek + '.json';
-                    addWeek(daWeek, path, directories[i], i, originalLength);
+                    addWeek(daWeek, path, directories[i], i, originalLength, isStoryMode == true);
                 }
             }
 
@@ -143,13 +143,13 @@ class WeekData {
                 if (file.endsWith('.json')) {
                     var weekName:String = file.substr(0, file.length - 5);
                     var path:String = haxe.io.Path.join([directory, file]);
-                    addWeek(weekName, path, directories[i], i, originalLength);
+                    addWeek(weekName, path, directories[i], i, originalLength, isStoryMode == true);
                 }
             }
         }
     }
 
-    private static function addWeek(weekToCheck:String, path:String, directory:String, i:Int, originalLength:Int)
+    private static function addWeek(weekToCheck:String, path:String, directory:String, i:Int, originalLength:Int, isStoryMode:Bool)
     {
         if(!weeksLoaded.exists(weekToCheck))
         {
@@ -163,7 +163,7 @@ class WeekData {
                     weekFile.folder = directory.substring(Paths.mods().length, directory.length-1);
                     #end
                 }
-                if(PlayState.isStoryMode || (!PlayState.isStoryMode && !weekFile.hideFreeplay))
+                if(isStoryMode || !weekFile.hideFreeplay)
                 {
                     weeksLoaded.set(weekToCheck, weekFile);
                     weeksList.push(weekToCheck);
