@@ -177,8 +177,13 @@ class MobileUtil
 			trace('Could not read storage mode: ' + e);
 		}
 
+		// Do not launch Android Settings during synchronous application startup.
+		// The caller immediately initializes paths and mounts assets; opening
+		// Settings here races that work and can make the first launch exit before
+		// the user returns. Without access initDirectory() safely uses the clone's
+		// Android/media folder and mountAssets() explains how to recover.
 		if (wantsSharedStorage && !AndroidEnvironment.isExternalStorageManager())
-			AndroidSettings.requestSetting('MANAGE_APP_ALL_FILES_ACCESS_PERMISSION');
+			trace('All-files access is not granted. Using the clone-specific Android/media folder; enable access manually and restart to use /sdcard/.Vs Sonic.');
 	}
 
 	public static var lastGettedPermission:Int;
