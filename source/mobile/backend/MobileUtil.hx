@@ -137,12 +137,17 @@ class MobileUtil
 	public static function getPermissions():Void
 	{
 		if (AndroidVersion.SDK_INT >= AndroidVersionCode.TIRAMISU)
-			AndroidPermissions.requestPermissions([
+		{
+			final mediaPermissions:Array<String> = [
 				'READ_MEDIA_IMAGES',
 				'READ_MEDIA_VIDEO',
-				'READ_MEDIA_AUDIO',
-				'READ_MEDIA_VISUAL_USER_SELECTED'
-			]);
+				'READ_MEDIA_AUDIO'
+			];
+			// Android 14+ introduced the selected-photos permission.
+			if (AndroidVersion.SDK_INT >= 34)
+				mediaPermissions.push('READ_MEDIA_VISUAL_USER_SELECTED');
+			AndroidPermissions.requestPermissions(mediaPermissions);
+		}
 		else
 			AndroidPermissions.requestPermissions(['READ_EXTERNAL_STORAGE', 'WRITE_EXTERNAL_STORAGE']);
 
