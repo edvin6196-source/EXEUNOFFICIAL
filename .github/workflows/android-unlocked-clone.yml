@@ -1,0 +1,82 @@
+name: Android unlocked clone build
+
+on:
+  push:
+    branches:
+      - android-unlocked-clone
+    paths:
+      - 'Project.hxp'
+      - 'hmm.json'
+      - 'source/**'
+      - 'assets/**'
+      - 'contents_file/**'
+      - 'embedded_contents_file/**'
+      - 'templates/**'
+      - '.github/workflows/android-unlocked-clone.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android-debug:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - name: Checkout clone branch
+        uses: actions/checkout@v4
+        with:
+          ref: android-unlocked-clone
+          submodules: recursive
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Haxe
+        uses: krdlab/setup-haxe@v1
+        with:
+          haxe-version: '4.3.7'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android build components
+        run: |
+          sdkmanager "platform-tools" "platforms;android-33" "build-tools;35.0.0" "ndk;28.2.13676358" "cmake;3.22.1"
+          echo "ANDROID_NDK_ROOT=$ANDROID_HOME/ndk/28.2.13676358" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/28.2.13676358" >> "$GITHUB_ENV"
+
+      - name: Install Haxe project dependencies
+        run: |
+          haxelib setup "$HOME/haxelib"
+          haxelib --global install hmm
+          haxelib --global run hmm setup
+          haxelib run hmm install
+
+      - name: Build Android debug APK
+        run: haxelib run lime build Project.hxp android
+
+      - name: Collect build outputs
+        if: always()
+        run: |
+          mkdir -p build-report
+          find export -type f \( -name '*.apk' -o -name '*.aab' \) -print 2>/dev/null | tee build-report/android-packages.txt
+          if [ -d export/mobile-contents ]; then
+            du -sh export/mobile-contents | tee build-report/mobile-contents-size.txt
+            tar -czf build-report/mobile-contents.tar.gz -C export/mobile-contents .
+          fi
+
+      - name: Upload Android build and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-unlocked-clone-build
+          path: |
+            export/**/*.apk
+            export/**/*.aab
+            build-report/**
+          if-no-files-found: warn
+          retention-days: 14
