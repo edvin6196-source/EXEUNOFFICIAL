@@ -250,7 +250,7 @@ class MobileUtil
 		if (!hasAssets())
 		{
 			trace('Assets folder not found: $assetsRoot');
-			Application.current.window.alert('Assets folder not found.\nCopy the "assets" & "contents" folders from the zip file into:\n' + rootDirectory + '\n\nThe game will now close.', 'Missing assets');
+			Application.current.window.alert('Game assets were not found.\n\nCopy the "assets" and "contents" folders into this folder:\n' + rootDirectory + '\n\nIf you normally use /sdcard/.Vs Sonic, grant the app "All files access" in Android Settings and restart it. Otherwise, use the app folder shown above. The game will close now.', 'Missing game assets');
 
 			if (!hasAssets())
 			{
