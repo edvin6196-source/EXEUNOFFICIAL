@@ -143,22 +143,27 @@ class MobileUtil
 	 */
 	public static function getPermissions():Void
 	{
-		if (AndroidVersion.SDK_INT >= AndroidVersionCode.TIRAMISU)
+		// Media-library permissions do not grant access to arbitrary game asset
+		// folders. On Android 11+ only request the special access when the user
+		// has selected the legacy shared .Vs Sonic directory as the storage mode.
+		if (AndroidVersion.SDK_INT < AndroidVersionCode.R)
 		{
-			final mediaPermissions:Array<String> = [
-				'READ_MEDIA_IMAGES',
-				'READ_MEDIA_VIDEO',
-				'READ_MEDIA_AUDIO'
-			];
-			// Android 14+ introduced the selected-photos permission.
-			if (AndroidVersion.SDK_INT >= 34)
-				mediaPermissions.push('READ_MEDIA_VISUAL_USER_SELECTED');
-			AndroidPermissions.requestPermissions(mediaPermissions);
-		}
-		else
 			AndroidPermissions.requestPermissions(['READ_EXTERNAL_STORAGE', 'WRITE_EXTERNAL_STORAGE']);
+			return;
+		}
 
-		if (!AndroidEnvironment.isExternalStorageManager())
+		var wantsSharedStorage:Bool = true;
+		try
+		{
+			if (FileSystem.exists(getStorageTypePath()))
+				wantsSharedStorage = File.getContent(getStorageTypePath()) == 'EXTERNAL';
+		}
+		catch (e:Dynamic)
+		{
+			trace('Could not read storage mode: ' + e);
+		}
+
+		if (wantsSharedStorage && !AndroidEnvironment.isExternalStorageManager())
 			AndroidSettings.requestSetting('MANAGE_APP_ALL_FILES_ACCESS_PERMISSION');
 	}
 
