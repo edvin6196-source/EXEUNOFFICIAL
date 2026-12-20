@@ -440,7 +440,7 @@ class Cutscene extends SonicSubState
     }
 
     static function videoJsonPath():String
-        return #if mac backend.CoolUtil.userDataDir() + 'video.json' #else 'assets/exe/extras/cutscenes/video.json' #end;
+        return #if (mobile) haxe.io.Path.addTrailingSlash(lime.system.System.applicationStorageDirectory) + 'video.json' #elseif mac backend.CoolUtil.userDataDir() + 'video.json' #else 'assets/exe/extras/cutscenes/video.json' #end;
 
     function _loadJsonManifest():Void
     {
