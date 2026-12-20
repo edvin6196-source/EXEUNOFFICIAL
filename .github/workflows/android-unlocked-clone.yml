@@ -80,6 +80,23 @@ jobs:
             exit 1
           fi
 
+          echo "Preinstalling hxluajit 1.0.5 with bounded retries"
+          hxluajit_installed=0
+          for attempt in 1 2 3; do
+            if timeout --signal=TERM --kill-after=30s 5m haxelib install hxluajit 1.0.5; then
+              hxluajit_installed=1
+              break
+            fi
+            echo "::warning::hxluajit download attempt $attempt failed or timed out."
+            if [ "$attempt" -lt 3 ]; then
+              sleep 10
+            fi
+          done
+          if [ "$hxluajit_installed" -ne 1 ]; then
+            echo "::error::Could not install hxluajit 1.0.5 after 3 attempts."
+            exit 1
+          fi
+
           haxelib run hmm install
 
       - name: Rebuild Lime Linux host CFFI library
