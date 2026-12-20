@@ -51,11 +51,11 @@ jobs:
           echo "ANDROID_NDK_ROOT=$ANDROID_HOME/ndk/28.2.13676358" >> "$GITHUB_ENV"
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/28.2.13676358" >> "$GITHUB_ENV"
 
-      - name: Install Linux runtime dependencies for Lime
+      - name: Install Linux build and runtime dependencies for Lime
         run: |
           sudo apt-get update
-          sudo apt-get install -y libavif16 libjxl0.7
-          ldconfig -p | grep -E 'libavif\.so\.16|libjxl\.so\.0\.7'
+          sudo apt-get install -y libavif16 libjxl0.7 libgl1-mesa-dev libglu1-mesa-dev g++ g++-multilib gcc-multilib libasound2-dev libx11-dev libxext-dev libxi-dev libxrandr-dev libxinerama-dev libpulse-dev
+          ldconfig -p | grep -E 'libavif\\.so\\.16|libjxl\\.so\\.0\\.7'
 
       - name: Install Haxe project dependencies
         run: |
