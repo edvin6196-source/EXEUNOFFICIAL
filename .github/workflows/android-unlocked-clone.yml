@@ -64,10 +64,7 @@ jobs:
         run: |
           mkdir -p build-report
           find export -type f \( -name '*.apk' -o -name '*.aab' \) -print 2>/dev/null | tee build-report/android-packages.txt
-          if [ -d export/mobile-contents ]; then
-            du -sh export/mobile-contents | tee build-report/mobile-contents-size.txt
-            tar -czf build-report/mobile-contents.tar.gz -C export/mobile-contents .
-          fi
+          find export -maxdepth 5 -type f -name '*.apk' -exec sh -c 'for f do echo "APK: $f"; apksigner verify --verbose "$f"; apkanalyzer manifest application-id "$f"; apkanalyzer manifest min-sdk "$f"; apkanalyzer manifest target-sdk "$f"; zipalign -c -P 16 -v 4 "$f"; done' sh {} + 2>&1 | tee build-report/apk-validation.txt || true
 
       - name: Upload Android build and diagnostics
         if: always()
