@@ -80,7 +80,7 @@ class WeekData {
         this.fileName = fileName;
     }
 
-    public static function reloadWeekFiles(isStoryMode:Null<Bool> = false)
+    public static function reloadWeekFiles(isStoryMode:Null<Bool> = false, includeHiddenFreeplay:Bool = false)
     {
         weeksList = [];
         weeksLoaded.clear();
@@ -111,7 +111,7 @@ class WeekData {
                         }
                         #end
 
-                        if(weekFile != null && (isStoryMode || (!isStoryMode && !weekFile.hideFreeplay))) {
+                        if(weekFile != null && (isStoryMode || includeHiddenFreeplay || !weekFile.hideFreeplay)) {
                             weeksLoaded.set(sexList[i], weekFile);
                             weeksList.push(sexList[i]);
                         }
@@ -134,7 +134,7 @@ class WeekData {
                     if (daWeek.length == 0) continue;
 
                     var path:String = directory + daWeek + '.json';
-                    addWeek(daWeek, path, directories[i], i, originalLength, isStoryMode == true);
+                    addWeek(daWeek, path, directories[i], i, originalLength, isStoryMode == true, includeHiddenFreeplay);
                 }
             }
 
@@ -143,13 +143,13 @@ class WeekData {
                 if (file.endsWith('.json')) {
                     var weekName:String = file.substr(0, file.length - 5);
                     var path:String = haxe.io.Path.join([directory, file]);
-                    addWeek(weekName, path, directories[i], i, originalLength, isStoryMode == true);
+                    addWeek(weekName, path, directories[i], i, originalLength, isStoryMode == true, includeHiddenFreeplay);
                 }
             }
         }
     }
 
-    private static function addWeek(weekToCheck:String, path:String, directory:String, i:Int, originalLength:Int, isStoryMode:Bool)
+    private static function addWeek(weekToCheck:String, path:String, directory:String, i:Int, originalLength:Int, isStoryMode:Bool, includeHiddenFreeplay:Bool)
     {
         if(!weeksLoaded.exists(weekToCheck))
         {
@@ -163,7 +163,7 @@ class WeekData {
                     weekFile.folder = directory.substring(Paths.mods().length, directory.length-1);
                     #end
                 }
-                if(isStoryMode || !weekFile.hideFreeplay)
+                if(isStoryMode || includeHiddenFreeplay || !weekFile.hideFreeplay)
                 {
                     weeksLoaded.set(weekToCheck, weekFile);
                     weeksList.push(weekToCheck);
