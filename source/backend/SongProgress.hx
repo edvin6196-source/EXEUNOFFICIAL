@@ -33,16 +33,26 @@ class SongProgress
 		save.flush();
 	}
 
-	static function allWeeks(includeHidden:Bool = false):Map<String, WeekData>
+	static function allWeeks(includeHidden:Bool = false):Null<Map<String, WeekData>>
 	{
 		final keepList = WeekData.weeksList;
 		final keepLoaded = WeekData.weeksLoaded;
 		WeekData.weeksLoaded = new Map<String, WeekData>();
-		try { WeekData.reloadWeekFiles(false, includeHidden); }
-		catch (e:Dynamic) {}
+		var failed:Bool = false;
+		try
+		{
+			WeekData.reloadWeekFiles(false, includeHidden);
+		}
+		catch (e:Dynamic)
+		{
+			failed = true;
+			trace('Could not load week data for content unlock: ' + e);
+		}
 		final allLoaded = WeekData.weeksLoaded;
+		final loadedAny:Bool = WeekData.weeksList.length > 0;
 		WeekData.weeksList = keepList;
 		WeekData.weeksLoaded = keepLoaded;
+		if (failed || !loadedAny) return null;
 		return allLoaded;
 	}
 
@@ -71,6 +81,11 @@ class SongProgress
 		if (save.data.allContentUnlocked == true) return;
 
 		final weeks = allWeeks(true);
+		if (weeks == null)
+		{
+			trace('Content unlock cancelled: no week data was loaded.');
+			return;
+		}
 		final opened:Array<String> = save.data.openedSongs ?? [];
 		for (week in weeks)
 		{
@@ -102,6 +117,7 @@ class SongProgress
 		try
 		{
 			final weeks = allWeeks();
+			if (weeks == null) return false;
 			final beaten = beatenSongs();
 			var anyWeek = false;
 			for (code in codes)
@@ -120,6 +136,7 @@ class SongProgress
 		try
 		{
 			final weeks = allWeeks();
+			if (weeks == null) return false;
 			final beaten = beatenSongs();
 			var anyWeek = false;
 			for (week in weeks)
