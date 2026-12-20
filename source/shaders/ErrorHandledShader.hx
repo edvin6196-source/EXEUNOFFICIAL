@@ -41,7 +41,7 @@ class ErrorHandledShader extends FlxShader implements IErrorHandler
 		var errMsg:String = "";
 		var dateNow:String = Date.now().toString().replace(" ", "_").replace(":", "'");
 
-		var crashDir:String = #if switch backend.SwitchStorage.LOGS #elseif mac backend.CoolUtil.userDataDir('crash/') #else './crash/' #end;
+		var crashDir:String = #if switch backend.SwitchStorage.LOGS #elseif (mobile) haxe.io.Path.addTrailingSlash(lime.system.System.applicationStorageDirectory) + 'crash/' #elseif mac backend.CoolUtil.userDataDir('crash/') #else './crash/' #end;
 		var crashLogPath:String = crashDir + 'shader_${shaderName}_${dateNow}.txt';
 		try {
 			if (!FileSystem.exists(crashDir))
