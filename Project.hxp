@@ -14,7 +14,7 @@ class Project extends HXProject
 {
     static final TITLE:String = "Friday Night Funkin': Vs Sonic.EXE";
     static final EXECUTABLE:String = "Vs Sonic";
-    static final PACKAGE_NAME:String = "com.exeunofficial.vssonicexe";
+    static final PACKAGE_NAME:String = "com.exeunofficial.vssonicexe.unlocked";
     static final VERSION:String = "1.0.4";
     static final COMPANY:String = "SonicEXEUnofficial"; //change of company again so everyone has a fresh new build with no progress on it.
     static final MAIN_CLASS:String = "Main";
