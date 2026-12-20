@@ -29,7 +29,7 @@ enum AudioStatus {
 class CrashHandler
 {
     @:unreflective
-    static final LOGS_DIR = #if switch backend.SwitchStorage.LOGS #elseif mac backend.CoolUtil.userDataDir("logs/") #else "logs/" #end;
+    static final LOGS_DIR = #if switch backend.SwitchStorage.LOGS #elseif (mobile) haxe.io.Path.addTrailingSlash(lime.system.System.applicationStorageDirectory) + "logs/" #elseif mac backend.CoolUtil.userDataDir("logs/") #else "logs/" #end;
     
     public static function init():Void
     {
