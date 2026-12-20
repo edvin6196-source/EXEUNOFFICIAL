@@ -15,6 +15,13 @@ class MasterAccess {
         if (initialized) return;
         initialized = true;
 
+        // The Android clone unlocks content through SongProgress without marking
+        // songs as beaten. Do not inspect shared .Vs Sonic key files here:
+        // MasterAccess.unlockEverything() writes to save.data.songs.
+        #if android
+        return;
+        #end
+
         #if desktop
         verifyKey(false);
 
