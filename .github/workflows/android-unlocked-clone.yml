@@ -155,7 +155,8 @@ jobs:
           haxelib list
           test -d "$ANDROID_NDK_ROOT"
           test -x "$ANDROID_HOME/build-tools/35.0.0/apksigner"
-          test -x "$ANDROID_HOME/build-tools/35.0.0/apkanalyzer"
+          command -v apkanalyzer
+          test -x "$(command -v apkanalyzer)"
           test -x "$ANDROID_HOME/build-tools/35.0.0/zipalign"
 
       - name: Build Android debug APK
