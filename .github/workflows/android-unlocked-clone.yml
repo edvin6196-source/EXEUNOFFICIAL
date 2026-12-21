@@ -99,62 +99,94 @@ jobs:
 
           haxelib run hmm install
 
-      - name: Rebuild Lime Linux host CFFI library
+      - name: Resolve Lime source and initialize submodules
+        id: lime
+        shell: bash
         run: |
+          set -euo pipefail
           echo "Haxelib version:"
           haxelib version
           echo "Installed Haxe libraries:"
           haxelib list
-
-          if ! LIME_PATH_OUTPUT="$(haxelib path lime 2>&1)"; then
-            echo "::error::'haxelib path lime' failed:"
-            printf '%s\\n' "$LIME_PATH_OUTPUT"
-            exit 1
-          fi
-
-          echo "Output of 'haxelib path lime':"
+          LIME_PATH_OUTPUT="$(haxelib path lime 2>&1)"
           printf '%s\\n' "$LIME_PATH_OUTPUT"
-          LIME_SRC=""
-          while IFS= read -r line; do
-            case "$line" in
-              /*/src|/*/src/)
-                LIME_SRC="$line"
-                break
-                ;;
-            esac
-          done <<< "$LIME_PATH_OUTPUT"
+          LIME_SRC="$(printf '%s\\n' "$LIME_PATH_OUTPUT" | grep -E '^/.*/src/?      - name: Build Android debug APK
+        run: haxelib run lime build Project.hxp android
+
+      - name: Collect build outputs
+        if: always()
+        run: |
+          mkdir -p build-report
+          find export -type f -name '*.apk' -print 2>/dev/null | tee build-report/android-apks.txt || true
+          find export -type f -name '*.aab' -print 2>/dev/null | tee build-report/android-aabs.txt || true
+          find export -maxdepth 5 -type f -name '*.apk' -exec sh -c 'for f do echo "APK: $f"; apksigner verify --verbose "$f"; apkanalyzer manifest application-id "$f"; apkanalyzer manifest min-sdk "$f"; apkanalyzer manifest target-sdk "$f"; zipalign -c -P 16 -v 4 "$f"; done' sh {} + > build-report/apk-validation.txt 2>&1 || true
+
+      - name: Upload Android build and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-unlocked-clone-build
+          path: |
+            export/**/*.apk
+            export/**/*.aab
+            build-report/**
+          if-no-files-found: warn
+          retention-days: 14
+ | head -n 1)"
           LIME_SRC="${LIME_SRC%/}"
-
-          if [ -z "$LIME_SRC" ]; then
-            echo "::error::Could not find Lime's absolute src directory in 'haxelib path lime' output."
+          if [ -z "$LIME_SRC" ] || [ ! -d "$LIME_SRC" ]; then
+            echo "::error::Could not resolve Lime source directory."
             exit 1
           fi
-
-          if [ ! -d "$LIME_SRC" ]; then
-            echo "::error::Lime source directory does not exist: $LIME_SRC"
-            exit 1
-          fi
-
           LIME_DIR="${LIME_SRC%/src}"
-          echo "Lime source: $LIME_SRC"
-          echo "Lime directory: $LIME_DIR"
           git -C "$LIME_DIR" submodule sync --recursive
           git -C "$LIME_DIR" submodule update --init --recursive
-          echo "Rebuilding Lime Linux host CFFI library (30-minute limit)"
-          LIME_REBUILD_LOG="$RUNNER_TEMP/lime-rebuild.log"
-          if timeout --signal=TERM --kill-after=60s 30m haxelib run lime rebuild linux -64 -release -clean >"$LIME_REBUILD_LOG" 2>&1; then
-            echo "Lime rebuild completed. Final log lines:"
-            tail -n 60 "$LIME_REBUILD_LOG"
+          LIME_COMMIT="$(git -C "$LIME_DIR" rev-parse HEAD)"
+          echo "dir=$LIME_DIR" >> "$GITHUB_OUTPUT"
+          echo "commit=$LIME_COMMIT" >> "$GITHUB_OUTPUT"
+          echo "Resolved Lime commit: $LIME_COMMIT"
+
+      - name: Restore Lime Linux host CFFI cache
+        id: lime-cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.lime.outputs.dir }}/ndll/Linux64/lime.ndll
+          key: lime-linux64-ubuntu24-haxe4.3.7-${{ steps.lime.outputs.commit }}
+
+      - name: Validate or rebuild Lime Linux host CFFI library
+        shell: bash
+        env:
+          LIME_DIR: ${{ steps.lime.outputs.dir }}
+          LIME_CACHE_HIT: ${{ steps.lime-cache.outputs.cache-hit }}
+        run: |
+          set -euo pipefail
+          LIME_NDLL="$LIME_DIR/ndll/Linux64/lime.ndll"
+          is_compatible() {
+            [ -s "$LIME_NDLL" ] && strings "$LIME_NDLL" | grep -Fq 'lime_haxe_resource_init'
+          }
+          if [ "$LIME_CACHE_HIT" = "true" ] && is_compatible; then
+            echo "Reusing validated Lime Linux host CFFI library from cache."
           else
-            rebuild_status=$?
-            echo "::error::Lime host rebuild failed or exceeded 30 minutes (exit $rebuild_status)."
-            echo "Final log lines:"
-            tail -n 160 "$LIME_REBUILD_LOG"
-            exit "$rebuild_status"
+            if [ "$LIME_CACHE_HIT" = "true" ]; then
+              echo "::warning::Cached Lime library failed validation; rebuilding it."
+              rm -f "$LIME_NDLL"
+            fi
+            echo "Rebuilding Lime Linux host CFFI library (30-minute limit)."
+            LIME_REBUILD_LOG="$RUNNER_TEMP/lime-rebuild.log"
+            if timeout --signal=TERM --kill-after=60s 30m haxelib run lime rebuild linux -64 -release -clean >"$LIME_REBUILD_LOG" 2>&1; then
+              echo "Lime rebuild completed. Final log lines:"
+              tail -n 60 "$LIME_REBUILD_LOG"
+            else
+              rebuild_status=$?
+              echo "::error::Lime host rebuild failed or exceeded 30 minutes (exit $rebuild_status)."
+              echo "Final log lines:"
+              tail -n 160 "$LIME_REBUILD_LOG"
+              exit "$rebuild_status"
+            fi
           fi
-          test -s "$LIME_DIR/ndll/Linux64/lime.ndll"
-          file "$LIME_DIR/ndll/Linux64/lime.ndll"
-          strings "$LIME_DIR/ndll/Linux64/lime.ndll" | grep -F 'lime_haxe_resource_init'
+          test -s "$LIME_NDLL"
+          file "$LIME_NDLL"
+          strings "$LIME_NDLL" | grep -F 'lime_haxe_resource_init'
 
       - name: Build Android debug APK
         run: haxelib run lime build Project.hxp android
