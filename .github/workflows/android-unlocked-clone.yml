@@ -54,7 +54,7 @@ jobs:
       - name: Install Linux build and runtime dependencies for Lime
         run: |
           sudo apt-get update
-          sudo apt-get install -y libavif16 libjxl0.7 libgl1-mesa-dev libglu1-mesa-dev g++ g++-multilib gcc-multilib libasound2-dev libx11-dev libxext-dev libxi-dev libxrandr-dev libxinerama-dev libpulse-dev libwayland-bin libwayland-dev wayland-protocols
+          sudo apt-get install -y libavif-dev libavif16 libjxl-dev libjxl0.7 libgl1-mesa-dev libglu1-mesa-dev g++ g++-multilib gcc-multilib libasound2-dev libx11-dev libxext-dev libxi-dev libxrandr-dev libxinerama-dev libpulse-dev libwayland-bin libwayland-dev wayland-protocols
           ldconfig -p | grep -E 'libavif[.]so[.]16|libjxl[.]so[.]0[.]7' || true
 
       - name: Install Haxe project dependencies
