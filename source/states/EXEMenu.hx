@@ -187,7 +187,8 @@ class EXEMenu extends MusicBeatState
 		var save:FlxSave = new FlxSave();
 		backend.CoolUtil.bindSave(save, 'savedSongs', CoolUtil.getSavePath());
 		unlocked = cast (save.data.songs ?? []);
-		if (backend.SongProgress.allContentUnlocked()) EXEFreeplay.maniaUnlock = true;
+		final maniaEmailSeen:Bool = FlxG.save.data.maniaEmailSeen == true;
+		if (backend.SongProgress.allContentUnlocked() && !maniaEmailSeen) EXEFreeplay.maniaUnlock = true;
 		#if !final
 		if (inDevMode) unlocked = ['f', 'u', 'c', 'k', 'y', 'o', 'u'];
 		#end
@@ -206,7 +207,7 @@ class EXEMenu extends MusicBeatState
 		}
 		if (unlocked.length < 6 && !backend.SongProgress.allContentUnlocked()) { menuOptions[1].shader = colorSwap.shader; menuTexts[1].color = 0xFFACACAC; }
 
-		if (EXEFreeplay.maniaUnlock)
+		if (EXEFreeplay.maniaUnlock && !maniaEmailSeen)
 		{
 			new FlxTimer().start(0.4, (_) -> maniaEmail());
 			heylookanemail = new FlxSprite();
@@ -284,6 +285,9 @@ class EXEMenu extends MusicBeatState
 
 		EXEAchievements.unlock('sega');
 		EXEAchievements.save();
+		FlxG.save.data.maniaEmailSeen = true;
+		FlxG.save.flush();
+		EXEFreeplay.maniaUnlock = false;
 	}
 
 	static final TAILS_DIR:String = 'CRAZY TAILS';
