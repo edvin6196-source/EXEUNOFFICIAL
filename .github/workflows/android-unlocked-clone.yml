@@ -178,28 +178,43 @@ jobs:
         run: |
           set -euo pipefail
           LIME_PATH_OUTPUT="$(haxelib path lime)"
-          LIME_SRC="$(printf '%s\\n' "$LIME_PATH_OUTPUT" | grep -E '^/.*/src/?        shell: bash
+          LIME_SRC="$(printf '%s\\n' "$LIME_PATH_OUTPUT" | grep -E '^/.*/src/?$' | head -n 1)"
+          LIME_SRC="${LIME_SRC%/}"
+          test -n "$LIME_SRC"
+          GRADLE_TEMPLATE="$LIME_SRC/../templates/android/template/gradle.properties"
+          test -f "$GRADLE_TEMPLATE"
+          sed -i 's/^ANDROID_BUILD_SDK_VERSION=::ANDROID_TARGET_SDK_VERSION::$/ANDROID_BUILD_SDK_VERSION=36/' "$GRADLE_TEMPLATE"
+          grep -n '^ANDROID_BUILD_.*SDK_VERSION=' "$GRADLE_TEMPLATE"
+
+      - name: Build Android debug APK
+        shell: bash
         run: |
           set -uo pipefail
           max_attempts=4
           delay=30
+          build_log="$RUNNER_TEMP/android-build.log"
           for attempt in $(seq 1 "$max_attempts"); do
             echo "Android build attempt $attempt/$max_attempts"
-            if haxelib run lime build Project.hxp android; then
+            if haxelib run lime build Project.hxp android >"$build_log" 2>&1; then
+              cat "$build_log"
               exit 0
             else
               status=$?
             fi
-            if [ "$attempt" -eq "$max_attempts" ]; then
-              echo "::error::Android build failed after $max_attempts attempts (exit $status)."
+            tail -n 100 "$build_log"
+            if ! grep -Eqi 'HTTP 429|Too Many Requests|Could not resolve.*com\\.android\\.tools\\.build|Could not GET.*maven' "$build_log"; then
+              echo "::error::Build failed for a non-transient reason; skipping retries."
               exit "$status"
             fi
-            echo "::warning::Build failed; retrying in $delay seconds in case Maven/Gradle is temporarily rate-limited."
+            if [ "$attempt" -eq "$max_attempts" ]; then
+              echo "::error::Android build failed after $max_attempts attempts due to Maven/Gradle dependency resolution."
+              exit "$status"
+            fi
+            echo "::warning::Maven/Gradle appears rate-limited; retrying in $delay seconds."
             sleep "$delay"
             delay=$((delay * 2))
           done
           exit 1
-
       - name: Collect build outputs
         if: always()
         shell: bash
