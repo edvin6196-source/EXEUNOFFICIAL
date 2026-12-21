@@ -9,7 +9,7 @@ class ErrorHandledShader extends FlxShader implements IErrorHandler
 {
 	static var shaderErrorHookInstalled:Bool = false;
 
-	static function installShaderErrorHook():Void
+	public static function installShaderErrorHook():Void
 	{
 		if (shaderErrorHookInstalled) return;
 
