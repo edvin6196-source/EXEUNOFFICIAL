@@ -5,28 +5,36 @@ import haxe.Json;
 
 class SongProgress
 {
+	static function readStringArray(value:Dynamic):Array<String>
+	{
+		final result:Array<String> = [];
+		if (!Std.isOfType(value, Array)) return result;
+
+		final values:Array<Dynamic> = cast value;
+		for (item in values)
+			if (Std.isOfType(item, String)) result.push(cast item);
+		return result;
+	}
+
 	public static function beatenSongs():Array<String>
 	{
 		final save:FlxSave = new FlxSave();
 		backend.CoolUtil.bindSave(save, 'savedSongs', CoolUtil.getSavePath());
-		final songs:Array<String> = save.data.songs;
-		return songs ?? [];
+		return readStringArray(save.data.songs);
 	}
 
 	public static function openedSongs():Array<String>
 	{
 		final save:FlxSave = new FlxSave();
 		backend.CoolUtil.bindSave(save, 'savedSongs', CoolUtil.getSavePath());
-		final songs:Array<String> = save.data.openedSongs;
-		return songs ?? [];
+		return readStringArray(save.data.openedSongs);
 	}
 
 	public static function markOpened(song:String):Void
 	{
 		final save:FlxSave = new FlxSave();
 		backend.CoolUtil.bindSave(save, 'savedSongs', CoolUtil.getSavePath());
-		final saved:Null<Array<String>> = save.data.openedSongs;
-		final songs:Array<String> = saved ?? [];
+		final songs:Array<String> = readStringArray(save.data.openedSongs);
 		if (songs.contains(song)) return;
 		songs.push(song);
 		save.data.openedSongs = songs;
@@ -86,7 +94,7 @@ class SongProgress
 			trace('Content unlock cancelled: no week data was loaded.');
 			return;
 		}
-		final opened:Array<String> = cast (save.data.openedSongs ?? []);
+		final opened:Array<String> = readStringArray(save.data.openedSongs);
 		for (week in weeks)
 		{
 			if (week == null || week.songs == null) continue;
