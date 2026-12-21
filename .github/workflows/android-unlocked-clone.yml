@@ -174,7 +174,26 @@ jobs:
           test -x "$ANDROID_HOME/build-tools/36.0.0/zipalign"
 
       - name: Build Android debug APK
-        run: haxelib run lime build Project.hxp android
+        shell: bash
+        run: |
+          set -uo pipefail
+          max_attempts=4
+          delay=30
+          for attempt in $(seq 1 "$max_attempts"); do
+            echo "Android build attempt $attempt/$max_attempts"
+            if haxelib run lime build Project.hxp android; then
+              exit 0
+            fi
+            status=$?
+            if [ "$attempt" -eq "$max_attempts" ]; then
+              echo "::error::Android build failed after $max_attempts attempts (exit $status)."
+              exit "$status"
+            fi
+            echo "::warning::Build failed; retrying in $delay seconds in case Maven/Gradle is temporarily rate-limited."
+            sleep "$delay"
+            delay=$((delay * 2))
+          done
+          exit 1
 
       - name: Collect build outputs
         if: always()
