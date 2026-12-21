@@ -178,7 +178,7 @@ jobs:
         run: |
           set -euo pipefail
           LIME_PATH_OUTPUT="$(haxelib path lime)"
-          LIME_SRC="$(printf '%s\n' "$LIME_PATH_OUTPUT" | grep -E '^/.*/src/?
+          LIME_SRC="$(printf '%s\n' "$LIME_PATH_OUTPUT" | grep -E '^/.*/src/?$' | head -n 1)"
           LIME_SRC="${LIME_SRC%/}"
           test -n "$LIME_SRC"
           GRADLE_TEMPLATE="$LIME_SRC/../templates/android/template/gradle.properties"
