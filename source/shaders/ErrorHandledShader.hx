@@ -2,31 +2,32 @@ package shaders;
 
 import flixel.system.FlxAssets.FlxShader;
 import flixel.addons.display.FlxRuntimeShader;
-import lime.graphics.opengl.GLProgram;
+import openfl.display.Shader;
 import lime.app.Application;
 
 class ErrorHandledShader extends FlxShader implements IErrorHandler
 {
+	static var shaderErrorHookInstalled:Bool = false;
+
+	static function installShaderErrorHook():Void
+	{
+		if (shaderErrorHookInstalled) return;
+
+		final previous = Shader.onShaderError;
+		Shader.onShaderError = function(errorMessage:String, shaderType:String):Void
+		{
+			ErrorHandledShader.crashSave('OpenFL $shaderType shader', errorMessage, null);
+			if (previous != null) previous(errorMessage, shaderType);
+		};
+		shaderErrorHookInstalled = true;
+	}
 	public var shaderName:String = '';
 	public dynamic function onError(error:Dynamic):Void {}
 	public function new(?shaderName:String)
 	{
 		this.shaderName = shaderName;
 		super();
-	}
-
-	override function __createGLProgram(vertexSource:String, fragmentSource:String):GLProgram
-	{
-		try
-		{
-			final res = super.__createGLProgram(vertexSource, fragmentSource);
-			return res;
-		}
-		catch (error)
-		{
-			ErrorHandledShader.crashSave(this.shaderName, error, onError);
-			return null;
-		}
+		ErrorHandledShader.installShaderErrorHook();
 	}
 	
 	public static function crashSave(shaderName:String, error:Dynamic, onError:Dynamic) // prevent the app from dying immediately
@@ -57,7 +58,7 @@ class ErrorHandledShader extends FlxShader implements IErrorHandler
 		Application.current.window.alert('Error logs aren\'t created on debug builds, check the trace log instead.', alertTitle);
 		#end
 
-		onError(error);
+		if (onError != null) onError(error);
 	}
 }
 
@@ -69,20 +70,7 @@ class ErrorHandledRuntimeShader extends FlxRuntimeShader implements IErrorHandle
 	{
 		this.shaderName = shaderName;
 		super(fragmentSource, vertexSource);
-	}
-
-	override function __createGLProgram(vertexSource:String, fragmentSource:String):GLProgram
-	{
-		try
-		{
-			final res = super.__createGLProgram(vertexSource, fragmentSource);
-			return res;
-		}
-		catch (error)
-		{
-			ErrorHandledShader.crashSave(this.shaderName, error, onError);
-			return null;
-		}
+		ErrorHandledShader.installShaderErrorHook();
 	}
 }
 
