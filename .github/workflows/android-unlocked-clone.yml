@@ -183,8 +183,9 @@ jobs:
             echo "Android build attempt $attempt/$max_attempts"
             if haxelib run lime build Project.hxp android; then
               exit 0
+            else
+              status=$?
             fi
-            status=$?
             if [ "$attempt" -eq "$max_attempts" ]; then
               echo "::error::Android build failed after $max_attempts attempts (exit $status)."
               exit "$status"
