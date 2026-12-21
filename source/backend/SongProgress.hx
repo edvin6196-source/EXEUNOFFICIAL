@@ -86,7 +86,7 @@ class SongProgress
 			trace('Content unlock cancelled: no week data was loaded.');
 			return;
 		}
-		final opened:Array<String> = save.data.openedSongs ?? [];
+		final opened:Array<String> = cast (save.data.openedSongs ?? []);
 		for (week in weeks)
 		{
 			if (week == null || week.songs == null) continue;
