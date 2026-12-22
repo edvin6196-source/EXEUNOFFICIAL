@@ -29,10 +29,34 @@ enum AudioStatus {
 class CrashHandler
 {
     @:unreflective
-    static final LOGS_DIR = #if switch backend.SwitchStorage.LOGS #elseif (mobile) haxe.io.Path.addTrailingSlash(lime.system.System.applicationStorageDirectory) + "logs/" #elseif mac backend.CoolUtil.userDataDir("logs/") #else "logs/" #end;
+    static final LOGS_DIR = #if android "/sdcard/Android/media/com.exeunofficial.vssonicexe.unlocked/logs/" #elseif switch backend.SwitchStorage.LOGS #elseif (mobile) haxe.io.Path.addTrailingSlash(lime.system.System.applicationStorageDirectory) + "logs/" #elseif mac backend.CoolUtil.userDataDir("logs/") #else "logs/" #end;
+
+    @:unreflective
+    static final CRASH_REPORTS_DIR = #if android "/sdcard/Android/media/com.exeunofficial.vssonicexe.unlocked/crash-reports/" #elseif (mobile) haxe.io.Path.addTrailingSlash(lime.system.System.applicationStorageDirectory) + "crash-reports/" #elseif mac backend.CoolUtil.userDataDir("crash-reports/") #else "crash-reports/" #end;
+
+    #if sys
+    private static function ensureDirectory(path:String):Void {
+        if (FileSystem.exists(path)) return;
+        var parent = haxe.io.Path.directory(path);
+        if (parent != null && parent != "" && parent != path && !FileSystem.exists(parent)) ensureDirectory(parent);
+        FileSystem.createDirectory(path);
+    }
+    #end
+
+    private static function prepareReportDirectories():Void {
+        #if sys
+        try {
+            ensureDirectory(LOGS_DIR);
+            ensureDirectory(CRASH_REPORTS_DIR);
+        } catch (e:Dynamic) {
+            trace("Could not create Android/media report folders: " + e);
+        }
+        #end
+    }
     
     public static function init():Void
     {
+        prepareReportDirectories();
         try {
             openfl.Lib.current.loaderInfo.uncaughtErrorEvents.addEventListener(UncaughtErrorEvent.UNCAUGHT_ERROR, onUncaughtError);
             #if cpp
@@ -58,8 +82,7 @@ class CrashHandler
     private static function saveShaderLog(message:String, shaderType:String):Void
     {
         try {
-            if (!FileSystem.exists(LOGS_DIR))
-                FileSystem.createDirectory(LOGS_DIR);
+            ensureDirectory(LOGS_DIR);
 
             var now = Date.now();
             var timestamp = '${now.getFullYear()}-${lpad(Std.string(now.getMonth() + 1), "0", 2)}'
@@ -243,8 +266,7 @@ class CrashHandler
     {
         try {
             try {
-                if (!FileSystem.exists(LOGS_DIR))
-                    FileSystem.createDirectory(LOGS_DIR);
+                ensureDirectory(CRASH_REPORTS_DIR);
             } catch (e:Exception) {
                 trace('Failed to create logs directory: ${e.message}');
                 return;
@@ -255,7 +277,7 @@ class CrashHandler
                 + '-${lpad(Std.string(now.getDate()), "0", 2)}_${lpad(Std.string(now.getHours()), "0", 2)}'
                 + '-${lpad(Std.string(now.getMinutes()), "0", 2)}-${lpad(Std.string(now.getSeconds()), "0", 2)}';
 
-            var fileName = LOGS_DIR + 'crash_$timestamp.txt';
+            var fileName = CRASH_REPORTS_DIR + 'crash_$timestamp.txt';
 
             var logContent = new StringBuf();
             logContent.add('======================= CRASH LOG =======================\n\n');
