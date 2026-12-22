@@ -115,6 +115,21 @@ class MobileUtil
 		daPath = Path.addTrailingSlash(daPath);
 		currentDirectory = daPath;
 
+		// Keep diagnostic folders beside the external game assets so they are
+		// easy to locate with Android file managers.
+		if (curStorageType == 'EXTERNAL_MEDIA' || (curStorageType == 'EXTERNAL' && AndroidVersion.SDK_INT >= AndroidVersionCode.R && !hasAllFilesAccess))
+		{
+			for (folder in ['logs', 'crash-reports'])
+			{
+				final reportPath = Path.join([daPath, folder]);
+				try {
+					if (!FileSystem.exists(reportPath)) FileSystem.createDirectory(reportPath);
+				} catch (e:Dynamic) {
+					trace('Could not create report folder $reportPath: $e');
+				}
+			}
+		}
+
 		// The legacy shared .Vs Sonic directory belongs to the original game.
 		// Treat it as read-only: never create folders or initialize it from the clone.
 		final isLegacySharedStorage:Bool = curStorageType == 'EXTERNAL'
