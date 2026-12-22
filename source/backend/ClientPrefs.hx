@@ -214,18 +214,22 @@ class ClientPrefs {
 		}
 
 		#if android
-		// Stable Android defaults for the unlocked clone.
-		data.framerate = 90;
-		data.uncappedFPS = false;
-		data.shaders = false;
-		data.controlsType = 'psych';
-		data.middlescrollType = 'pc';
-		FlxG.save.data.framerate = 90;
-		FlxG.save.data.uncappedFPS = false;
-		FlxG.save.data.shaders = false;
-		FlxG.save.data.controlsType = 'psych';
-		FlxG.save.data.middlescrollType = 'pc';
-		FlxG.save.flush();
+		// Migrate existing Android saves once; later user preference changes are preserved.
+		if (FlxG.save.data.androidUnlockedDefaultsV1 != true)
+		{
+			data.framerate = 90;
+			data.uncappedFPS = false;
+			data.shaders = false;
+			data.controlsType = 'psych';
+			data.middlescrollType = 'pc';
+			FlxG.save.data.framerate = 90;
+			FlxG.save.data.uncappedFPS = false;
+			FlxG.save.data.shaders = false;
+			FlxG.save.data.controlsType = 'psych';
+			FlxG.save.data.middlescrollType = 'pc';
+			FlxG.save.data.androidUnlockedDefaultsV1 = true;
+			FlxG.save.flush();
+		}
 		#end
 
 		if (data.framerate > MAX_FRAMERATE)
