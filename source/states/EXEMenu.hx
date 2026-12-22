@@ -433,7 +433,7 @@ class EXEMenu extends MusicBeatState
 		#end
 
 		#if !final
-		if (#if mobile shortPress && !inDevMode || #end FlxG.keys.justPressed.TAB && !inDevMode) { inDevMode = true; FlxG.resetState(); }
+		if (FlxG.keys.justPressed.TAB && !inDevMode) { inDevMode = true; FlxG.resetState(); }
 
 		if (FlxG.keys.justPressed.T) FlxG.switchState(() -> new states.CreditsRollState());
 		if (FlxG.keys.justPressed.F && canInteract)
