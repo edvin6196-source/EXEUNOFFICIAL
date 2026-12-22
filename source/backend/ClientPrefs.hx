@@ -21,10 +21,10 @@ import Main;
 	public var noteSkin:String = 'Default';
 	public var lowQuality:Bool = false;
 	public var freezeSyncDelay:Bool = false;
-	public var shaders:Bool = true;
+	public var shaders:Bool = #if android false #else true #end;
 	// Do NOT always force gpu caching cause it kills a lot of mid-low end pcs, leave it up to the player
 	public var cacheOnGPU:Bool = false;
-	public var framerate:Int = 60;
+	public var framerate:Int = #if android 90 #else 60 #end;
 	public var camZooms:Bool = true;
 	public var hideHud:Bool = false;
 	public var noteOffset:Int = 0;
@@ -37,8 +37,8 @@ import Main;
 	public var comboStacking:Bool = true;
 	public var shaderQuality:Float = #if desktop 1 #else 0.5 #end;
 	#if mobile
-	public var controlsType:String = 'base';
-	public var middlescrollType:String = 'mobile';
+	public var controlsType:String = 'psych';
+	public var middlescrollType:String = 'pc';
 	public var hitboxPosition:String = 'bottom';
 	public var defHitboxAlpha:Float = 0;
 	public var pressHitboxAlpha:Float = 0.3;
@@ -212,6 +212,21 @@ class ClientPrefs {
 			FlxG.save.data.lowQuality = false;
 			FlxG.save.flush();
 		}
+
+		#if android
+		// Stable Android defaults for the unlocked clone.
+		data.framerate = 90;
+		data.uncappedFPS = false;
+		data.shaders = false;
+		data.controlsType = 'psych';
+		data.middlescrollType = 'pc';
+		FlxG.save.data.framerate = 90;
+		FlxG.save.data.uncappedFPS = false;
+		FlxG.save.data.shaders = false;
+		FlxG.save.data.controlsType = 'psych';
+		FlxG.save.data.middlescrollType = 'pc';
+		FlxG.save.flush();
+		#end
 
 		if (data.framerate > MAX_FRAMERATE)
 			data.framerate = MAX_FRAMERATE;
